@@ -275,13 +275,15 @@
         return { ok: res.ok, status: res.status, data: data };
       });
     })
-    .then(function (r) {
+        .then(function (r) {
       if (!r.ok) {
         var msg = r.data.detail || r.data.error || "Something went wrong. Please try again.";
         if (r.status === 409) msg = "This email is already registered. Try logging in.";
         throw new Error(msg);
       }
-      window.location.href = "/dashboard";
+      localStorage.setItem("quasar_token", r.data.token);
+      localStorage.setItem("quasar_name", r.data.name || "");
+      window.location.href = "dashboard.html";
     })
     .catch(function (err) {
       showErr(err.message || "Network error. Please try again.");
