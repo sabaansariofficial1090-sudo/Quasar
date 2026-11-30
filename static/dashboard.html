@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Quasar</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { min-height:100vh; background:#05060a; font-family:system-ui,-apple-system,sans-serif; color:#fff; padding:20px; }
+  .wrap { max-width:760px; margin:0 auto; }
+  .top { display:flex; align-items:center; justify-content:space-between; padding:16px 0; border-bottom:1px solid rgba(255,255,255,0.08); margin-bottom:26px; }
+  .logo { font-size:20px; font-weight:700; background:linear-gradient(135deg,#7c5cff,#e34fd1); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .out { background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.13); color:#fff;
+         padding:9px 16px; border-radius:9px; font-size:13px; cursor:pointer; }
+  h2 { font-size:24px; margin-bottom:6px; }
+  .sub { color:#8a8f9c; font-size:14px; margin-bottom:24px; }
+  .grid { display:grid; gap:14px; grid-template-columns:1fr 1fr; }
+  @media (max-width:600px) { .grid { grid-template-columns:1fr; } }
+  .box { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1);
+         border-radius:16px; padding:20px; }
+  .box h3 { font-size:16px; margin-bottom:8px; }
+  .box p { font-size:13px; color:#8a8f9c; line-height:1.6; margin-bottom:14px; }
+  .box button { padding:10px 16px; border:none; border-radius:9px; font-size:13px; font-weight:600;
+                color:#fff; cursor:pointer; background:linear-gradient(135deg,#7c5cff,#e34fd1); }
+  .soon { background:rgba(255,255,255,0.06) !important; color:#8a8f9c !important; cursor:not-allowed !important; }
+  .badge { display:inline-block; font-size:11px; padding:3px 9px; border-radius:20px;
+           background:rgba(124,92,255,0.18); color:#a78bfa; margin-left:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">⚡ QUASAR</div>
+    <button class="out" onclick="doLogout()">Log out</button>
+  </div>
+
+  <h2 id="hello">Loading...</h2>
+  <p class="sub" id="biz"></p>
+
+  <div class="grid">
+    <div class="box">
+      <h3>Business Details <span class="badge">Next</span></h3>
+      <p>Products, prices, timings, delivery policy — jisse Quasar customer ko sahi jawab de sake.</p>
+      <button class="soon" disabled>Coming soon</button>
+    </div>
+
+    <div class="box">
+      <h3>Connect Channels <span class="badge">Next</span></h3>
+      <p>WhatsApp, Instagram, aur apni website — jahan se customer message karega.</p>
+      <button class="soon" disabled>Coming soon</button>
+    </div>
+
+    <div class="box">
+      <h3>Orders <span class="badge">Later</span></h3>
+      <p>Order status yahan update karo — Quasar customer ko khud bata dega ki kab aayega.</p>
+      <button class="soon" disabled>Coming soon</button>
+    </div>
+
+    <div class="box">
+      <h3>Try Quasar <span class="badge">Live</span></h3>
+      <p>Abhi test karo — customer ki tarah sawaal pucho aur jawab dekho.</p>
+      <button onclick="window.location.href='chat.html'">Open chat</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "https://quasar-api-ysa5.onrender.com";
+const token = localStorage.getItem("quasar_token");
+
+if (!token) window.location.href = "login.html";
+
+async function loadMe() {
+  try {
+    const res = await fetch(API + "/me", { headers: { "Authorization": "Bearer " + token } });
+    if (!res.ok) throw new Error("expired");
+    const u = await res.json();
+    document.getElementById("hello").textContent = "Hi " + (u.name || "there") + " 👋";
+    document.getElementById("biz").textContent = u.business_name ? u.business_name + " · " + u.email : u.email;
+  } catch (e) {
+    localStorage.removeItem("quasar_token");
+    window.location.href = "login.html";
+  }
+}
+
+async function doLogout() {
+  try {
+    await fetch(API + "/logout", { method: "POST", headers: { "Authorization": "Bearer " + token } });
+  } catch (e) {}
+  localStorage.removeItem("quasar_token");
+  localStorage.removeItem("quasar_name");
+  window.location.href = "login.html";
+}
+
+loadMe();
+</script>
+</body>
+</html>
