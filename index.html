@@ -494,6 +494,120 @@ chatIO.observe(document.querySelector('.chat-window'));
   });
 })();
 </script>
+<!-- ===== QUASAR NAV PATCH ===== -->
+<style>
+#qburger{position:fixed;top:18px;right:18px;z-index:9998;
+  width:46px;height:46px;border-radius:14px;cursor:pointer;
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  box-shadow:0 8px 28px rgba(0,0,0,.45);transition:.25s;}
+#qburger i{display:block;width:20px;height:2px;border-radius:2px;background:#fff;transition:.3s;}
+#qburger:hover{background:rgba(124,92,255,.25);border-color:rgba(124,92,255,.6);}
+#qburger.on i:nth-child(1){transform:translateY(7px) rotate(45deg);}
+#qburger.on i:nth-child(2){opacity:0;transform:scaleX(0);}
+#qburger.on i:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
 
+#qsheet{position:fixed;inset:0;z-index:9997;display:none;
+  background:rgba(3,4,8,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+#qsheet.on{display:block;}
+
+#qpanel{position:fixed;top:0;right:0;width:min(300px,86vw);height:100%;
+  z-index:9999;padding:74px 18px 24px;display:flex;flex-direction:column;gap:6px;
+  background:rgba(10,11,18,.94);
+  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+  border-left:1px solid rgba(255,255,255,.1);
+  transform:translateX(100%);transition:transform .32s cubic-bezier(.22,1,.36,1);}
+#qpanel.on{transform:translateX(0);}
+
+#qpanel .qwho{font-size:12px;color:#8a8f9c;padding:0 12px 12px;
+  border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px;}
+#qpanel .qwho b{display:block;color:#fff;font-size:15px;margin-bottom:3px;}
+
+#qpanel a,#qpanel button{display:flex;align-items:center;gap:11px;width:100%;
+  padding:13px 14px;border:none;border-radius:13px;cursor:pointer;text-align:left;
+  background:transparent;color:#e6e8ef;font-size:14.5px;font-weight:600;
+  text-decoration:none;transition:.2s;font-family:inherit;}
+#qpanel a:hover,#qpanel button:hover{background:rgba(124,92,255,.18);color:#fff;}
+#qpanel .qout{margin-top:auto;color:#ff6b8a;}
+#qpanel .qout:hover{background:rgba(255,107,138,.14);color:#ff8aa3;}
+#qpanel .qlock{opacity:.45;cursor:default;font-size:12.5px;line-height:1.5;}
+#qpanel .qlock:hover{background:transparent;color:#8a8f9c;}
+</style>
+
+<script>
+(function () {
+  var A = window.QuasarAuth;
+  if (!A || !A.getToken()) return;   /* logged out -> kuch nahi hoga */
+
+  /* 1. nav se Dashboard / Get Started button chhupao */
+  var scope = document.querySelector("nav, header, .nav, .navbar") || document.body;
+  Array.prototype.forEach.call(scope.querySelectorAll("a, button"), function (el) {
+    var t = (el.textContent || "").trim().toLowerCase().replace(/\s+/g, " ");
+    if (t === "dashboard" || t === "get started" ||
+        t === "start free trial" || t === "start free trial \u2192") {
+      el.style.display = "none";
+    }
+  });
+
+  /* 2. burger button */
+  var b = document.createElement("button");
+  b.id = "qburger";
+  b.setAttribute("aria-label", "Menu");
+  b.innerHTML = "<i></i><i></i><i></i>";
+  document.body.appendChild(b);
+  b.style.display = "flex";
+
+  /* 3. overlay + panel */
+  var sheet = document.createElement("div");
+  sheet.id = "qsheet";
+
+  var panel = document.createElement("div");
+  panel.id = "qpanel";
+
+  var name = A.getName() || "there";
+  var chan = A.getChannel();
+
+  var h = '<div class="qwho"><b>' + name + '</b>' +
+          (chan ? "Connected: " + chan : "No channel connected") + '</div>';
+
+  h += '<a href="index.html">&#127968; Home</a>';
+  h += '<a href="dashboard.html">&#128202; Dashboard</a>';
+
+  if (chan) {
+    h += '<a href="activity.html">&#128225; Agent Activity</a>';
+  } else {
+    h += '<div class="qwho qlock">&#128274; Activity &mdash; pehle channel connect karo</div>';
+  }
+
+  h += '<a href="account.html">&#128100; Account</a>';
+  h += '<button class="qout" id="qlogout">&#128682; Log out</button>';
+
+  panel.innerHTML = h;
+  document.body.appendChild(sheet);
+  document.body.appendChild(panel);
+
+  function close() {
+    b.classList.remove("on");
+    panel.classList.remove("on");
+    sheet.classList.remove("on");
+  }
+
+  b.onclick = function () {
+    if (panel.classList.contains("on")) { close(); }
+    else {
+      b.classList.add("on");
+      panel.classList.add("on");
+      sheet.classList.add("on");
+    }
+  };
+
+  sheet.onclick = close;
+
+  document.getElementById("qlogout").onclick = function () {
+    if (confirm("Log out of Quasar?")) A.logout();
+  };
+})();
+</script>
 </body>
 </html>
