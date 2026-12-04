@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Quasar — AI Support Agent for Your Business, 24/7</title>
+<script src="auth.js"></script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:'Segoe UI',sans-serif; background:#000; color:#fff; overflow-x:hidden; }
@@ -72,7 +73,7 @@
   .step h3 { font-size:19px; margin-bottom:10px; }
   .step p { opacity:.6; font-size:14.5px; line-height:1.7; }
 
-  /* ===== BRAIN FORM (mock) ===== */
+  /* ===== BRAIN FORM ===== */
   .brain { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; }
   .brain-text p { opacity:.65; line-height:1.8; font-size:15.5px; margin-bottom:16px; }
   .brain-text .hl { color:#c084fc; font-weight:600; }
@@ -122,6 +123,24 @@
     .brain { grid-template-columns:1fr; }
     .nav-links a:not(.btn) { display:none; }
   }
+
+  /* ===== CHAT WIDGET ===== */
+  #qs-btn{position:fixed;bottom:20px;right:20px;width:60px;height:60px;border-radius:50%;
+  background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;font-size:26px;border:none;
+  cursor:pointer;box-shadow:0 0 20px #7b2ff7;z-index:9999;display:none}
+  #qs-box{position:fixed;bottom:90px;right:20px;width:320px;max-width:90vw;height:420px;
+  background:#0d0d1a;border:1px solid #7b2ff7;border-radius:16px;display:none;
+  flex-direction:column;overflow:hidden;z-index:9999;box-shadow:0 0 30px rgba(123,47,247,.4)}
+  #qs-head{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;padding:12px 16px;font-weight:bold}
+  #qs-msgs{flex:1;overflow-y:auto;padding:12px;color:#eee;font-size:14px}
+  .qs-user{text-align:right;margin:6px 0}
+  .qs-user span{background:#7b2ff7;padding:8px 12px;border-radius:12px 12px 0 12px;display:inline-block}
+  .qs-bot{margin:6px 0}
+  .qs-bot span{background:#1e1e3a;padding:8px 12px;border-radius:12px 12px 12px 0;display:inline-block}
+  #qs-foot{display:flex;padding:8px;border-top:1px solid #333}
+  #qs-in{flex:1;background:#1a1a2e;border:none;color:#fff;padding:10px;border-radius:8px;outline:none}
+  #qs-go{background:#7b2ff7;border:none;color:#fff;padding:0 16px;margin-left:6px;border-radius:8px;cursor:pointer}
+  .qs-lang{border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -133,8 +152,8 @@
     <a href="#connect">How to Connect</a>
     <a href="#brain">AI Brain</a>
     <a href="#">Pricing</a>
-    <a href="#">Login</a>
-    <a href="static/signup.html" class="btn">Get Started</a>
+    <a href="login.html">Login</a>
+    <a href="signup.html" class="btn" id="navCta">Get Started</a>
   </div>
 </nav>
 
@@ -147,7 +166,7 @@
      in under 3 seconds, 24/7. Trained on YOUR business. Watched by YOU.
      You sleep. Quasar sells.</p>
   <div class="hero-btns">
-    <a href="#" class="btn">🚀 Start Free Trial</a>
+    <a href="signup.html" class="btn" id="heroCta">🚀 Start Free Trial</a>
     <a href="#connect" class="btn ghost">How It Works ↓</a>
   </div>
 </header>
@@ -164,7 +183,6 @@
     <div class="ch"><span>💻</span> Website Chat</div>
     <div class="ch"><span>📧</span> Email</div>
     <div class="ch"><span>📱</span> SMS</div>
-    <!-- duplicate for seamless loop -->
     <div class="ch"><span>💬</span> WhatsApp</div>
     <div class="ch"><span>📸</span> Instagram</div>
     <div class="ch"><span>👥</span> Facebook</div>
@@ -271,7 +289,7 @@
   <div class="reveal">
     <h2>Stop losing customers to slow replies.</h2>
     <p class="sec-sub" style="margin:14px auto 34px;">Every unanswered message is money walking away. Let Quasar catch it.</p>
-    <a href="#" class="btn">🚀 Get Started — 7 Days Free</a>
+    <a href="signup.html" class="btn" id="finalCta">🚀 Get Started — 7 Days Free</a>
   </div>
 </section>
 
@@ -292,7 +310,6 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 100);
 camera.position.set(0, 4, 10);
 
-// ===== GALAXY =====
 const P = { count: 60000, radius: 14, branches: 5, spin: 1.3, randomness: 0.35,
             power: 2.8, inside: '#ffaa33', outside: '#3b6fff' };
 const geo = new THREE.BufferGeometry();
@@ -351,13 +368,11 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 
-// ===== SCROLL REVEAL =====
 const io = new IntersectionObserver(es => {
   es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); } });
 }, {threshold: 0.12});
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-// ===== CHAT DEMO (messages ek-ek karke aate hain, loop) =====
 const msgs = document.querySelectorAll('.msg');
 function playChat(i = 0){
   if(i >= msgs.length){ setTimeout(() => {
@@ -372,26 +387,8 @@ const chatIO = new IntersectionObserver(es => {
 }, {threshold: 0.4});
 chatIO.observe(document.querySelector('.chat-window'));
 </script>
- <!-- 💬 QUASAR CHAT WIDGET -->
-<<style>
-#qs-btn{position:fixed;bottom:20px;right:20px;width:60px;height:60px;border-radius:50%;
-background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;font-size:26px;border:none;
-cursor:pointer;box-shadow:0 0 20px #7b2ff7;z-index:9999;display:none}
-#qs-box{position:fixed;bottom:90px;right:20px;width:320px;max-width:90vw;height:420px;
-background:#0d0d1a;border:1px solid #7b2ff7;border-radius:16px;display:none;
-flex-direction:column;overflow:hidden;z-index:9999;box-shadow:0 0 30px rgba(123,47,247,.4)}
-#qs-head{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;padding:12px 16px;font-weight:bold}
-#qs-msgs{flex:1;overflow-y:auto;padding:12px;color:#eee;font-size:14px}
-.qs-user{text-align:right;margin:6px 0}
-.qs-user span{background:#7b2ff7;padding:8px 12px;border-radius:12px 12px 0 12px;display:inline-block}
-.qs-bot{margin:6px 0}
-.qs-bot span{background:#1e1e3a;padding:8px 12px;border-radius:12px 12px 12px 0;display:inline-block}
-#qs-foot{display:flex;padding:8px;border-top:1px solid #333}
-#qs-in{flex:1;background:#1a1a2e;border:none;color:#fff;padding:10px;border-radius:8px;outline:none}
-#qs-go{background:#7b2ff7;border:none;color:#fff;padding:0 16px;margin-left:6px;border-radius:8px;cursor:pointer}
-.qs-lang{border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer}
-</style>
 
+<!-- 💬 QUASAR CHAT WIDGET -->
 <button id="qs-btn">💬</button>
 <div id="qs-box">
   <div id="qs-head">✨ Quasar AI
@@ -408,60 +405,95 @@ flex-direction:column;overflow:hidden;z-index:9999;box-shadow:0 0 30px rgba(123,
 </div>
 
 <script>
-// 🔐 SECRET LOCK — widget sirf special link pe dikhega
-const QS_SECRET = "quasar-2026-secret";   // 👈 WOHI secret jo pehle lagaya tha (badla nahi!)
-const QS_API = "https://quasar-api-ysa5.onrender.com/ask";
+(function () {
+  const QS_SECRET = "quasar-2026-secret";
+  const QS_API    = "https://quasar-api-ysa5.onrender.com/ask";
 
-let QS_LANG = "hinglish";  // 🗣️ Default: Hinglish
+  const params = new URLSearchParams(location.search);
 
-const params = new URLSearchParams(window.location.search);
-if(params.get("admin") !== QS_SECRET){
-  document.getElementById("qs-btn").remove();
-  document.getElementById("qs-box").remove();
-} else {
-  const btn=document.getElementById("qs-btn"),box=document.getElementById("qs-box"),
-  msgs=document.getElementById("qs-msgs"),inp=document.getElementById("qs-in"),
-  go=document.getElementById("qs-go");
-  btn.style.display="block";
+  /* Widget sirf admin link pe: yoursite.vercel.app/?admin=quasar-2026-secret */
+  if (params.get("admin") !== QS_SECRET) {
+    const b = document.getElementById("qs-btn");
+    const x = document.getElementById("qs-box");
+    if (b) b.remove();
+    if (x) x.remove();
+   return;
+  }
 
-  // 🗣️ Language toggle buttons
-  document.querySelectorAll(".qs-lang").forEach(b=>{
-    b.onclick=()=>{
-      QS_LANG=b.dataset.lang;
-      document.querySelectorAll(".qs-lang").forEach(x=>{
-        x.style.background = x===b ? "#fff" : "transparent";
-        x.style.color = x===b ? "#7b2ff7" : "#fff";
+  const btn  = document.getElementById("qs-btn");
+  const box  = document.getElementById("qs-box");
+  const msgs = document.getElementById("qs-msgs");
+  const inp  = document.getElementById("qs-in");
+  const go   = document.getElementById("qs-go");
+
+  let QS_LANG = localStorage.getItem("quasar_lang") || "hinglish";
+
+  btn.style.display = "block";
+
+  document.querySelectorAll(".qs-lang").forEach(function (b) {
+    b.onclick = function () {
+      QS_LANG = b.dataset.lang;
+      localStorage.setItem("quasar_lang", QS_LANG);
+      document.querySelectorAll(".qs-lang").forEach(function (x) {
+        x.style.background = (x === b) ? "#fff" : "transparent";
+        x.style.color      = (x === b) ? "#7b2ff7" : "#fff";
       });
     };
   });
 
-  btn.onclick=()=>{
-    box.style.display = box.style.display==="flex" ? "none" : "flex";
-    if(!msgs.innerHTML) qsAdd("bot","Namaste Boss! 🚀 Quasar ready hai. Test karo!");
+  btn.onclick = function () {
+    box.style.display = (box.style.display === "flex") ? "none" : "flex";
+    if (!msgs.innerHTML) qsAdd("bot", "Namaste Boss! 🚀 Quasar ready hai. Test karo!");
   };
 
-  function qsAdd(who,text){
-    const d=document.createElement("div"); d.className="qs-"+who;
-    const s=document.createElement("span"); s.textContent=text;
-    d.appendChild(s); msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight;
+  function qsAdd(who, text) {
+    const d = document.createElement("div");
+    d.className = "qs-" + who;
+    const s = document.createElement("span");
+    s.textContent = text;
+    d.appendChild(s);
+    msgs.appendChild(d);
+    msgs.scrollTop = msgs.scrollHeight;
     return s;
   }
 
-  async function qsSend(){
-    const q=inp.value.trim(); if(!q) return;
-    qsAdd("user",q); inp.value="";
-    const wait=qsAdd("bot","✨ Soch raha hoon...");
-    try{
-      const r=await fetch(QS_API+"?q="+encodeURIComponent(q)+"&lang="+QS_LANG);
-      const d=await r.json();
+  async function qsSend() {
+    const q = inp.value.trim();
+    if (!q) return;
+    qsAdd("user", q);
+    inp.value = "";
+    const wait = qsAdd("bot", "✨ Soch raha hoon...");
+    try {
+      const r = await fetch(QS_API + "?q=" + encodeURIComponent(q) + "&lang=" + QS_LANG);
+      const d = await r.json();
       wait.textContent = d.answer || "😅 Thodi dikkat aa gayi, phir try karo!";
-    }catch(e){
+    } catch (e) {
       wait.textContent = "😴 Server so raha tha... 30 sec baad phir try karo!";
     }
   }
-  go.onclick=qsSend;
-  inp.addEventListener("keydown",e=>{ if(e.key==="Enter") qsSend(); });
-}
+
+  go.onclick = qsSend;
+  inp.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") qsSend();
+  });
+})();
 </script>
-<!-- WIDGET END -->
-      </html>
+
+<script>
+(function () {
+  var loggedIn = !!localStorage.getItem("quasar_token");
+  if (!loggedIn) return;
+
+  [["navCta", "Dashboard"],
+   ["heroCta", "🚀 Go to Dashboard"],
+   ["finalCta", "🚀 Go to Dashboard"]].forEach(function (p) {
+    var el = document.getElementById(p[0]);
+    if (!el) return;
+    el.textContent = p[1];
+    el.setAttribute("href", "dashboard.html");
+  });
+})();
+</script>
+
+</body>
+</html>
