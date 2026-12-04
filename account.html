@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account — Quasar</title>
+<script src="auth.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { min-height:100vh; background:#05060a; color:#fff;
+         font-family:system-ui,-apple-system,sans-serif; }
+
+  .header { position:fixed; top:0; left:0; right:0; padding:20px 90px 20px 24px;
+    background:rgba(5,6,10,.85); backdrop-filter:blur(18px);
+    border-bottom:1px solid rgba(255,255,255,.08); z-index:80; }
+  .logo { font-size:20px; font-weight:700;
+    background:linear-gradient(135deg,#7c5cff,#e34fd1);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+
+  .wrap { max-width:620px; margin:0 auto; padding:100px 20px 50px; }
+
+  h2 { font-size:26px; margin-bottom:6px; }
+  .sub { color:#8a8f9c; font-size:14px; margin-bottom:26px; }
+
+  .profile { display:flex; align-items:center; gap:16px;
+    background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1);
+    border-radius:20px; padding:22px; margin-bottom:16px; }
+  .bigav { width:60px; height:60px; border-radius:50%; flex-shrink:0;
+    display:grid; place-items:center; font-size:24px; font-weight:700;
+    background:linear-gradient(145deg,#7c5cff,#e34fd1);
+    box-shadow:0 8px 26px rgba(124,92,255,.35); }
+  .profile b { display:block; font-size:17px; margin-bottom:4px; }
+  .profile small { font-size:13px; color:#8a8f9c; }
+
+  .card { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1);
+    border-radius:20px; padding:22px; margin-bottom:16px; }
+  .card h3 { font-size:15px; margin-bottom:14px; color:#a78bfa; }
+
+  .line { display:flex; justify-content:space-between; align-items:center;
+    padding:12px 0; border-top:1px solid rgba(255,255,255,.07); font-size:14px;
+    gap:12px; }
+  .line:first-of-type { border-top:none; padding-top:0; }
+  .line span { color:#8a8f9c; flex-shrink:0; }
+  .line b { font-weight:600; text-align:right; }
+
+  .pill { font-size:12px; padding:4px 12px; border-radius:20px; font-weight:600;
+    background:rgba(124,92,255,.2); color:#c4b5fd;
+    border:1px solid rgba(124,92,255,.4); }
+  .pill.ok { background:rgba(74,222,128,.14); color:#4ade80;
+    border-color:rgba(74,222,128,.35); }
+
+  .btn { width:100%; padding:15px; border:none; border-radius:12px;
+    font-size:15px; font-weight:700; color:#fff; cursor:pointer;
+    background:linear-gradient(135deg,#7c5cff,#e34fd1); transition:.25s; }
+  .btn:hover { transform:translateY(-2px);
+    box-shadow:0 12px 32px rgba(124,92,255,.35); }
+
+  .btn.danger { background:transparent; color:#ff6b8a;
+    border:1px solid rgba(255,107,138,.45); }
+  .btn.danger:hover { background:rgba(255,107,138,.12);
+    box-shadow:0 12px 32px rgba(255,107,138,.2); }
+
+  @media (max-width:520px){ .header { padding-right:84px; } }
+</style>
+</head>
+<body>
+
+<div class="header"><div class="logo">&#9889; QUASAR</div></div>
+
+<div class="wrap">
+
+  <h2>Account</h2>
+  <p class="sub">Your details and plan</p>
+
+  <div class="profile">
+    <div class="bigav" id="av">Q</div>
+    <div>
+      <b id="uName">Loading...</b>
+      <small id="uEmail"></small>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Business</h3>
+    <div class="line"><span>Business name</span><b id="bName">&mdash;</b></div>
+    <div class="line"><span>Channel</span><b id="bChan">&mdash;</b></div>
+    <div class="line"><span>Language</span><b id="bLang">&mdash;</b></div>
+  </div>
+
+  <div class="card">
+    <h3>Plan</h3>
+    <div class="line"><span>Current plan</span><b class="pill">Free Trial</b></div>
+    <div class="line"><span>Status</span><b class="pill ok">Active</b></div>
+    <div class="line"><span>Days left</span><b>7</b></div>
+  </div>
+
+  <button class="btn danger" id="logout">Log out</button>
+
+</div>
+
+<script>
+var API = "https://quasar-api-ysa5.onrender.com";
+
+var name = QuasarAuth.getName() || "there";
+document.getElementById("uName").textContent = name;
+document.getElementById("av").textContent = name.charAt(0).toUpperCase();
+
+try {
+  var b = JSON.parse(localStorage.getItem("quasar_business") || "{}");
+  if (b.name) document.getElementById("bName").textContent = b.name;
+} catch (e) {}
+
+var ch = QuasarAuth.getChannel();
+if (ch) document.getElementById("bChan").textContent = ch;
+
+var langMap = { hinglish: "Hinglish", english: "English", hindi: "Hindi" };
+
+function paintLang() {
+  var lg = (window.QuasarLang ? QuasarLang.get() : "hinglish");
+  document.getElementById("bLang").textContent = langMap[lg] || "Hinglish";
+}
+paintLang();
+
+document.addEventListener("quasar:lang", paintLang);
+
+fetch(API + "/me", {
+  headers: { "Authorization": "Bearer " + QuasarAuth.getToken() }
+})
+.then(function (r) { return r.ok ? r.json() : null; })
+.then(function (u) {
+  if (!u) return;
+  if (u.name) {
+    document.getElementById("uName").textContent = u.name;
+    document.getElementById("av").textContent = u.name.charAt(0).toUpperCase();
+    localStorage.setItem("quasar_name", u.name);
+  }
+  if (u.email) document.getElementById("uEmail").textContent = u.email;
+  if (u.business_name) document.getElementById("bName").textContent = u.business_name;
+})
+.catch(function () {});
+
+document.getElementById("logout").onclick = function () {
+  if (confirm("Log out of Quasar?")) QuasarAuth.logout();
+};
+</script>
+</body>
+</html>
