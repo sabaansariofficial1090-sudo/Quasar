@@ -112,11 +112,6 @@ try {
 var ch = QuasarAuth.getChannel();
 if (ch) document.getElementById("bChan").textContent = ch;
 
-var langMap = { hinglish: "Hinglish", english: "English", hindi: "Hindi" };
-
-function paintLang() {
-  var lg = (window.QuasarLang ? QuasarLang.get() : "hinglish");
-  document.getElementById("bLang").textContent = langMap[lg] || "Hinglish";
 }
 paintLang();
 
